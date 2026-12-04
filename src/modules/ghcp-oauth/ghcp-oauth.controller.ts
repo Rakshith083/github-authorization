@@ -10,16 +10,14 @@ export class GhcpOauthController {
     @Get('callback')
     async githubCallback(@Query('code') code: string, @Query('state') state: string) {
         console.log('GitHub Callback:', { code, state });
-        return { message: 'GitHub OAuth callback received', code, state };
+        const token = await this.authService.exchangeCodeForToken(code);
+        console.log('Access Token:', token);
+        return { message: 'GitHub OAuth callback received', code, state, token };
     }
 
     @Get('login')
     @Redirect()
     async githubLogin(@Req() req: express.Request) {
-        // const clientId = process.env.GH_CLIENT_ID;
-        // const redirectUri = 'http://localhost:5000/api/ghcp-oauth/callback';
-        // const state = 'random_state_string'; // You should generate a random state for security
-        // const authUrl = `${process.env.GH_AUTH_ENDPOINT}?client_id=${clientId}&redirect_uri=${redirectUri}&state=${state}`;
         const authUrl = await this.authService.getRedirectUri({ protocol: req.protocol, host: req.host });
         return { url: authUrl };
     }

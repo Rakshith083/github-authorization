@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import { authConfigs } from '../consigs/auth.config';
 import { randomUUID } from 'crypto';
+import axios from 'axios';
 
 @Injectable()
 export class AuthService {
@@ -15,5 +16,25 @@ export class AuthService {
         const state = randomUUID(); // You should generate a random state for security
         const authUrl = `${this.auth_configs.authEndpoint}?client_id=${clientId}&redirect_uri=${redirectUri}&state=${state}`;
         return authUrl;
+    }
+
+    public async exchangeCodeForToken(code: string): Promise<string> {
+        const tokenEndpoint = this.auth_configs.tokenEndpoint || "";
+        const clientId = this.auth_configs.clientId;
+        const clientSecret = this.auth_configs.clientSecret;
+
+        const response = await axios.post(tokenEndpoint, {
+            client_id: clientId,
+            client_secret: clientSecret,
+            code: code
+        });
+        // console.log('Token Response:', typeof(response.data));
+        // console.log('Token Response:', response.data);
+        let responseData = response.data.split('&').reduce((acc: any, pair: string) => {
+            const [key, value] = pair.split('=');
+            acc[key] = value;
+            return acc;
+        }, {});
+        return responseData.access_token;
     }
 }
