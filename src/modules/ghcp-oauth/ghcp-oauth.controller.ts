@@ -1,4 +1,4 @@
-import { Controller, Get, Query, Redirect, Req } from '@nestjs/common';
+import { Controller, Get, Post, Query, Redirect, Req } from '@nestjs/common';
 import { AuthService } from './providers/auth.service';
 import express from 'express';
 
@@ -24,5 +24,19 @@ export class GhcpOauthController {
     @Get('login-device')
     async githubLoginDevice(@Req() req: express.Request) {
         return await this.authService.getDeviceCode();
+    }
+
+    @Get('device-token')
+    async exchangeDeviceCodeForToken(
+        @Query('device_code') device_code: string,
+        @Query('interval') interval?: number,
+        @Query('expires_in') expires_in?: number
+    ) {
+        const token = await this.authService.exchangeDeviceCodeForToken(
+            device_code,
+            interval,
+            expires_in
+        );
+        return { message: 'Device code exchanged for token', device_code, token };
     }
 }
