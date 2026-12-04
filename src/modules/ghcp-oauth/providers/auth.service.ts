@@ -28,13 +28,12 @@ export class AuthService {
             client_secret: clientSecret,
             code: code
         });
-        // console.log('Token Response:', typeof(response.data));
-        // console.log('Token Response:', response.data);
         let responseData = response.data.split('&').reduce((acc: any, pair: string) => {
             const [key, value] = pair.split('=');
             acc[key] = value;
             return acc;
         }, {});
+        console.log('Token Response:', responseData);
         return responseData.access_token;
     }
 }

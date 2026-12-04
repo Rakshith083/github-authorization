@@ -11,7 +11,6 @@ export class GhcpOauthController {
     async githubCallback(@Query('code') code: string, @Query('state') state: string) {
         console.log('GitHub Callback:', { code, state });
         const token = await this.authService.exchangeCodeForToken(code);
-        console.log('Access Token:', token);
         return { message: 'GitHub OAuth callback received', code, state, token };
     }
 
