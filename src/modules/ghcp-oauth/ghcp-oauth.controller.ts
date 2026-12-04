@@ -20,4 +20,9 @@ export class GhcpOauthController {
         const authUrl = await this.authService.getRedirectUri({ protocol: req.protocol, host: req.host });
         return { url: authUrl };
     }
+
+    @Get('login-device')
+    async githubLoginDevice(@Req() req: express.Request) {
+        return await this.authService.getDeviceCode();
+    }
 }

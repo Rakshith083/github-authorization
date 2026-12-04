@@ -36,4 +36,22 @@ export class AuthService {
         console.log('Token Response:', responseData);
         return responseData.access_token;
     }
+
+    public async getDeviceCode(): Promise<any> {
+        const deviceCodeEndpoint = this.auth_configs.deviceCodeEndpoint || "";
+        const clientId = this.auth_configs.clientId || "";
+        const response = await axios({
+            url: deviceCodeEndpoint,
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            data: new URLSearchParams({
+                client_id: clientId,
+                scope: 'repo user'
+            })
+        })
+        return response.data;
+    }
 }
